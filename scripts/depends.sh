@@ -37,9 +37,11 @@ if [ ! -x "$tlmgr" ]; then
     exit 1
 fi
 
-# インストール先と、コマンドのリンクを張る先の両方に書き込めないときは root でやり直す
+# パッケージのデータベースか、コマンドのリンクを張る先に書き込めないときは root でやり直す
+# インストール先のディレクトリ自体は書き込めても、中のファイルは root のものであることがあるので、
+# tlmgr が必ず書き換える特定のデータベースを使って確かめる
 sys_bin=$("$tlmgr" option sys_bin | sed 's/.*: //')
-if [ "$(id -u)" -ne 0 ] && { [ ! -w "$texdir" ] || [ ! -w "$sys_bin" ]; }; then
+if [ "$(id -u)" -ne 0 ] && { [ ! -w "$texdir/tlpkg/texlive.tlpdb" ] || [ ! -w "$sys_bin" ]; }; then
     echo "🔑 Running with sudo to write to $texdir and $sys_bin"
     exec sudo sh "$0" --texdir "$texdir" "$file"
 fi

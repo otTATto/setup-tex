@@ -11,6 +11,22 @@ defaults:
     shell: bash
 
 jobs:
+  # ワークフローで使うアクションがすべて actions.lock に載っていて、その通りに動かせるかを確かめる
+  check-actions-lockfile:
+    name: Check Actions Lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install gh-actions-lock
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Verify
+        run: gh actions-lock --verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   # action で TeX Live を入れ、check/expected.pdf を再現できるか確かめる
   install:
     strategy:
@@ -19,9 +35,9 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - id: tex
-        uses: ./
+        uses: $/
         with:
           depends: .github/DEPENDS.txt
       - name: Show Result
@@ -49,9 +65,9 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - id: tex
-        uses: ./
+        uses: $/
         with:
           depends: .github/DEPENDS.txt
       - name: Check cache hit

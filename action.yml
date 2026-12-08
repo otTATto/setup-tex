@@ -96,7 +96,7 @@ runs:
 
     - id: restore
       if: inputs.cache == 'true'
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@v6.1.0
       with:
         path: ${{ steps.prepare.outputs.texdir }}
         key: ${{ steps.prepare.outputs.key }}
@@ -131,7 +131,7 @@ runs:
 
     # インストールが成功したときだけ、その場で保存する
     - if: inputs.cache == 'true' && steps.restore.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+      uses: actions/cache/save@v6.1.0
       with:
         path: ${{ steps.prepare.outputs.texdir }}
         key: ${{ steps.prepare.outputs.key }}
